@@ -1,6 +1,7 @@
 const ALLOWED_ORIGIN = Deno.env.get("ALLOWED_ORIGIN") || "*";
 const PROXY_AUTH = Deno.env.get("PROXY_AUTH");
-const DISABLE_AUTH = Deno.env.get("DISABLE_AUTH") === "true" || Deno.env.get("DISABLE_AUTH") === "1";
+const DISABLE_AUTH = Deno.env.get("DISABLE_AUTH") === "true" ||
+  Deno.env.get("DISABLE_AUTH") === "1";
 
 Deno.serve(async (req) => {
   // Handle CORS preflight
@@ -45,8 +46,16 @@ Deno.serve(async (req) => {
   // Remove the leading slash from the pathname
   let targetUrlStr = url.pathname.substring(1) + url.search;
 
-  if (!targetUrlStr.startsWith("http://") && !targetUrlStr.startsWith("https://")) {
-    return new Response("Invalid target URL. Usage: /https://example.com/foo", { status: 400 });
+  if (targetUrlStr === "") {
+    return new Response("Invalid target URL. Usage: /https://example.com/foo", {
+      status: 400,
+    });
+  }
+
+  if (
+    !targetUrlStr.startsWith("http://") && !targetUrlStr.startsWith("https://")
+  ) {
+    targetUrlStr = "https://" + targetUrlStr;
   }
 
   try {
